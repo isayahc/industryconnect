@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Flag, Loader2 } from "lucide-react";
 import { reportSpace } from "@/lib/server-fns";
