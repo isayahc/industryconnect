@@ -15,13 +15,20 @@ export function useSize(ref) {
     const rect = element.getBoundingClientRect()
     setSize({ width: rect.width, height: rect.height })
 
+    let frame = 0
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
-      setSize({ width, height })
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        setSize((previous) => previous?.width === width && previous?.height === height ? previous : { width, height })
+      })
     })
 
     observer.observe(element)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [ref])
 
   return size

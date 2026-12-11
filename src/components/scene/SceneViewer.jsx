@@ -30,7 +30,8 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, heightPx);
+    renderer.domElement.classList.add('absolute', 'inset-0', 'h-full', 'w-full', 'block');
+    renderer.setSize(width, heightPx, false);
     mount.appendChild(renderer.domElement);
 
     const threeScene = new THREE.Scene();
@@ -131,22 +132,30 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     const walk = walkControls(camera, controls, renderer.domElement, collision, spawn, setWalking);
     driver.current = walk;
     let frame = 0;
+    let resizePending = false;
+    let renderWidth = width;
+    let renderHeight = heightPx;
+    const observer = new ResizeObserver(() => { resizePending = true; });
+    observer.observe(mount);
+
     const tick = () => {
       frame = requestAnimationFrame(tick);
+      if (resizePending) {
+        resizePending = false;
+        const w = mount.clientWidth;
+        const h = mount.clientHeight;
+        if (w > 0 && h > 0 && (w !== renderWidth || h !== renderHeight)) {
+          renderWidth = w;
+          renderHeight = h;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+      }
       walk.update(performance.now());
       renderer.render(threeScene, camera);
     };
     tick();
-
-    const resize = () => {
-      const w = mount.clientWidth || width;
-      const hh = mount.clientHeight || heightPx;
-      camera.aspect = w / hh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, hh);
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(mount);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -164,7 +173,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
   return (
     <div style={{ height }}>
       <div ref={viewerRef} data-viewer-expanded={expanded || undefined} className={`${expanded ? 'fixed inset-0 z-[100] bg-background' : 'relative h-full'} fullscreen:!h-full fullscreen:w-full fullscreen:bg-background ${className}`}>
-        <div className="h-full w-full overflow-hidden" ref={mountRef} />
+        <div className="relative h-full w-full overflow-hidden" ref={mountRef} />
         {fullscreen && <FullscreenButton viewerRef={viewerRef} canvasRef={mountRef} expanded={expanded} setExpanded={setExpanded} />}
         {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} canWalk={canWalk} />}
       </div>
