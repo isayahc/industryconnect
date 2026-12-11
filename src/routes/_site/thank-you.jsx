@@ -6,50 +6,48 @@ import { confirmCheckout } from "@/lib/server-fns";
 export const Route = createFileRoute("/_site/thank-you")({
   ssr: false,
   validateSearch: (search) => ({
-    checkout_id: typeof search.checkout_id === "string" ? search.checkout_id : undefined,
+    receipt: typeof search.receipt === "string" && /^[0-9a-f-]{36}$/i.test(search.receipt) ? search.receipt : undefined,
   }),
-  head: () => ({ meta: [{ title: "Order confirmed — Imaginable Spaces" }] }),
+  head: () => ({ meta: [{ title: "Payment status — Imaginable Spaces" }, { name: "referrer", content: "no-referrer" }] }),
   component: ThankYou,
 });
 
 function ThankYou() {
   const search = Route.useSearch();
   const [state, setState] = useState({ status: "checking", spaceId: null });
-  const [attempts, setAttempts] = useState(0);
+  const [check, setCheck] = useState(0);
 
   useEffect(() => {
-    const checkoutId =
-      search.checkout_id || (typeof window !== "undefined" ? window.localStorage.getItem("pending_checkout") : "");
-    if (!checkoutId) {
-      setState({ status: "unknown", spaceId: null });
+    if (!search.receipt) {
+      setState({ status: "unknown" });
       return;
     }
     let cancelled = false;
     let timer, tries = 0;
-
     const run = async () => {
       try {
-        const result = await confirmCheckout({ data: { checkoutId } });
+        const result = await confirmCheckout({ data: { receipt: search.receipt } });
         if (cancelled) return;
-        setState(result);
-        if (result.status === 'pending' && ++tries < 6) {
-          setAttempts((n) => n + 1);
-          timer = setTimeout(run, 3000);
+        if (result.status === "pending" && ++tries < 4) {
+          timer = setTimeout(run, 5000);
+        } else {
+          setState(result);
         }
-      } catch (error) {
-        if (!cancelled) setState({ status: "unknown", spaceId: null, error: error?.message });
+      } catch {
+        if (!cancelled) setState({ status: "unavailable" });
       }
     };
     run();
-
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search.checkout_id]);
+  }, [search.receipt, check]);
 
   const paid = state.status === "paid";
-  const pending = state.status === "checking" || state.status === "pending";
+  const checking = state.status === "checking";
+  const pending = state.status === "pending";
+  const retryable = search.receipt && (pending || state.status === "unavailable");
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center px-5 py-24 text-center">
@@ -60,8 +58,10 @@ function ThankYou() {
           background: paid ? "hsl(var(--primary) / 0.1)" : "transparent",
         }}
       >
-        {pending ? (
+        {checking ? (
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        ) : pending ? (
+          <Clock className="h-6 w-6 text-muted-foreground" />
         ) : paid ? (
           <CheckCircle2 className="h-6 w-6 text-primary" />
         ) : (
@@ -70,15 +70,17 @@ function ThankYou() {
       </div>
 
       <h1 className="mt-6 font-heading text-2xl font-semibold sm:text-3xl">
-        {paid ? "Your assets are ready" : pending ? "Confirming your payment" : "We couldn't confirm this order yet"}
+        {paid ? "Your assets are ready" : checking ? "Confirming your payment" : pending ? "Payment is still processing" : state.status === "refunded" ? "Payment refunded" : state.status === "failed" || state.status === "canceled" ? "Payment not completed" : "We couldn't confirm this order yet"}
       </h1>
 
       <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
         {paid
           ? "Your asset files are ready. Open your library with the account you used, or sign in with your checkout email for a guest purchase."
-          : pending
-            ? "The payment provider is still settling the charge. Your assets will appear in your library once it is confirmed."
-            : "If you completed a payment, it will appear in your library as soon as the provider confirms it."}
+          : checking || pending
+            ? "Your assets will appear in your library once your payment is confirmed."
+            : state.status === "refunded" || state.status === "failed" || state.status === "canceled"
+              ? "This order does not currently unlock any assets."
+              : "If you completed a payment, check your library before trying to buy again."}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -97,10 +99,10 @@ function ThankYou() {
         >
           Go to library
         </Link>
-        {pending && (
-          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/60">
-            <Clock className="h-3 w-3" /> check {attempts + 1}
-          </span>
+        {retryable && (
+          <button type="button" className="h-11 rounded-full border border-border px-5 text-[12.5px] font-medium hover:border-primary/40" onClick={() => { setState({ status: "checking" }); setCheck((n) => n + 1); }}>
+            Check payment again
+          </button>
         )}
       </div>
     </div>

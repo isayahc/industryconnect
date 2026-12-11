@@ -31,10 +31,55 @@
               "event_type": "${ .trigger.event_type }"
             }
           },
+          "then": "check_settlement",
+          "x-base44": {
+            "title": "Confirm payment and unlock assets"
+          }
+        }
+      },
+      {
+        "check_settlement": {
+          "switch": [
+            {
+              "when": "${ .reconcile_purchases.needsRetry == true }",
+              "then": "wait_for_settlement",
+              "x-base44": {
+                "title": "Payment still settling"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ],
+          "x-base44": {
+            "title": "Check whether to retry"
+          }
+        }
+      },
+      {
+        "wait_for_settlement": {
+          "wait": "PT30S",
+          "then": "recheck_purchases",
+          "x-base44": {
+            "title": "Wait for payment to settle"
+          }
+        }
+      },
+      {
+        "recheck_purchases": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/payments/reconcile",
+            "method": "POST",
+            "body": {
+              "checkout_id": "${ .trigger.checkout_id }",
+              "event_type": "${ .trigger.event_type }"
+            }
+          },
           "then": "end",
           "x-base44": {
-            "title": "Confirm payment and unlock the scene",
-            "description": "Idempotent purchase sweep"
+            "title": "Recheck payment status"
           }
         }
       }

@@ -233,16 +233,20 @@ export const startCheckout = createServerFn({ method: "POST" })
     const product = offersFor(space.scene).find(o => o.id === data.productId);
     if (!product) return {ok:false,error:'This asset offer is not available.'};
     const amount = product.cents;
-
-    const me = await visitor.auth.me().catch(() => null);
+    const receiptToken = crypto.randomUUID();
 
     try {
+      const me = await visitor.auth.me().catch((error) => {
+        if (error?.status === 401 || error?.status === 403) return null;
+        throw error;
+      });
       const checkout = await admin.payments.createCheckout({
         items: [{ name: `${space.title}: ${product.title}`, amount, quantity: 1 }],
-        success_path: "/thank-you",
+        success_path: `/thank-you?receipt=${receiptToken}`,
       });
       await admin.entities.Purchase.create({
         checkout_id: checkout.checkout_id,
+        receipt_token: receiptToken,
         space_id: space.id,
         space_title: space.title,
         product_id: product.id, product_title: product.title, asset_ids: product.assets,
@@ -261,19 +265,14 @@ export const startCheckout = createServerFn({ method: "POST" })
   });
 
 export const confirmCheckout = createServerFn({ method: "POST" })
-  .validator(z.object({ checkoutId: z.string() }))
+  .validator(z.object({ receipt: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const admin = context.getBase44().asServiceRole;
-    const page = await admin.entities.Purchase.filter({ checkout_id: data.checkoutId }, { limit: 1 });
-    const purchase = (page.items ?? [])[0];
+    const page = await admin.entities.Purchase.filter({ receipt_token: data.receipt }, { limit: 1 });
+    const purchase = page.items?.[0];
     if (!purchase) return { status: "unknown" };
-    if (purchase.status === "paid") return { status: "paid", spaceId: purchase.space_id };
-    try {
-      const result = await reconcilePurchase(admin, purchase);
-      return { status: result, spaceId: purchase.space_id };
-    } catch (error) {
-      return { status: "pending", spaceId: purchase.space_id, error: String(error?.message || error) };
-    }
+    const status = await reconcilePurchase(admin, purchase);
+    return status === "paid" ? { status, spaceId: purchase.space_id } : { status };
   });
 
 export const reportSpace = createServerFn({ method: "POST" })

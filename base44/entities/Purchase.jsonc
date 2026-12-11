@@ -5,6 +5,9 @@
     "checkout_id": {
       "type": "string"
     },
+    "receipt_token": {
+      "type": "string"
+    },
     "payment_id": {
       "type": "string"
     },

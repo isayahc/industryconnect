@@ -24,7 +24,6 @@ export default function BuyButton({ space, offer, disabledReason }) {
     try {
       const result = await start({ data: { spaceId: space.id, productId: offer.id } });
       if (!result.ok) throw new Error(result.error);
-      window.localStorage.setItem("pending_checkout", result.checkoutId || "");
       if (tab) {
         tab.opener = null;
         tab.location.replace(result.redirectUrl);

@@ -1,22 +1,30 @@
-// Purchase records are written only here, with the service-role client: the browser never
-// creates one, and a purchase is marked paid only from the payment provider's own answer.
-
-
-
+// Both the buyer's return and the payment workflow use the same guarded update.
 export async function reconcilePurchase(admin, purchase) {
-  if (purchase.status !== 'pending') return purchase.status;
+  if (purchase.status !== "pending") return purchase.status;
 
-  const result = await admin.payments.listPurchases({ checkout_id: purchase.checkout_id });
-  const item = result?.items?.[0];
-  if (!item || item.status !== "paid") return item?.status || "pending";
+  const result = await admin.payments.listPurchases({ checkout_id: purchase.checkout_id, limit: 1 });
+  const item = result?.items?.find((entry) => entry.checkout_id === purchase.checkout_id);
+  if (!item || item.status === "unknown") return "pending";
+  if (item.status !== "paid") return item.status;
+  if (item.amount_total != null && item.amount_total !== purchase.amount) {
+    throw new Error("Confirmed amount does not match the order total.");
+  }
 
-  await admin.entities.Purchase.updateMany({id:purchase.id,status:'pending'}, {$set:{
-    status: "paid",
-    granted: true,
-    payment_id: item.payment_id || purchase.payment_id || "",
-    buyer_email: item.buyer_email || purchase.buyer_email || "",
-  }});
-  return "paid";
+  const buyerEmail = purchase.buyer_user_id ? purchase.buyer_email : item.buyer_email?.trim();
+  if (!purchase.buyer_user_id && !buyerEmail) return "pending";
+
+  const saved = await admin.entities.Purchase.updateMany(
+    { id: purchase.id, status: "pending" },
+    { $set: {
+      status: "paid",
+      granted: true,
+      payment_id: item.payment_id || purchase.payment_id || "",
+      buyer_email: buyerEmail || "",
+    } },
+  );
+  if (!saved.success) throw new Error("Could not save the confirmed purchase.");
+  if (saved.updated === 1) return "paid";
+  return (await admin.entities.Purchase.get(purchase.id)).status;
 }
 
 export async function reconcilePending(admin, limit = 25) {
