@@ -65,7 +65,7 @@ function SpaceDetail() {
           <div className="panel overflow-hidden">
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5">
               <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                scene viewer · drag to orbit
+                scene viewer · orbit / POV
               </span>
               <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70">
                 rev {space.revision || 1}

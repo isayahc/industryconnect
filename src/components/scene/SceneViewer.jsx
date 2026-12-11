@@ -1,10 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { walkControls } from '@/lib/walkControls';
+import WalkToolbar from '@/components/scene/WalkToolbar';
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildAsset, disposeTree } from "@/lib/sceneGeometry";
 
 export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420 }) {
   const mountRef = useRef(null);
+  const driver = useRef(null);
+  const [walking,setWalking] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -106,10 +110,13 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       threeScene.add(group);
     });
 
+    setWalking(false);
+    const walk = walkControls(camera, controls, renderer.domElement, rooms[0], bounds, setWalking);
+    driver.current = walk;
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      controls.update();
+      walk.update(performance.now());
       renderer.render(threeScene, camera);
     };
     tick();
@@ -127,6 +134,8 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      driver.current = null;
+      walk.dispose();
       controls.dispose();
       disposeTree(threeScene);
       renderer.dispose();
@@ -134,5 +143,5 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     };
   }, [scene, accent, autoRotate, height]);
 
-  return <div ref={mountRef} className={className} style={{ height }} />;
+  return <div className={`relative ${className}`} style={{ height }}><div className="h-full w-full" ref={mountRef} />{scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} />}</div>;
 }
