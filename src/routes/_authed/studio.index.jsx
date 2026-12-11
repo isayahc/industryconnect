@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Boxes, Download, Eye, Pencil, Plus, Rocket, Wallet } from "lucide-react";
 import SceneWire from "@/components/scene/SceneWire";
+import FormaRustStorefront from "@/components/studio/FormaRustStorefront";
 import { myStudio, setSpaceStatus } from "@/lib/server-fns";
 import { categoryAccent, categoryLabel } from "@/lib/categories";
 
@@ -53,6 +54,8 @@ function StudioHome() {
           <Plus className="h-4 w-4" /> New space
         </Link>
       </div>
+
+      <FormaRustStorefront />
 
       <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
