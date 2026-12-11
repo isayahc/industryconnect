@@ -4,11 +4,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 
-const SORTS = [
-  { id: "new", label: "Newest" },
-  { id: "popular", label: "Most downloaded" },
-
-];
+import { STORE_SORTS } from "@/lib/storeBrowsing";
 
 export default function SpaceFilters({ count }) {
   const search = useSearch({ from: "/_site/browse" });
@@ -61,7 +57,7 @@ export default function SpaceFilters({ count }) {
             onChange={(e) => apply({ sort: e.target.value })}
             className="bg-transparent text-[12px] text-foreground outline-none"
           >
-            {SORTS.map((s) => (
+            {STORE_SORTS.map((s) => (
               <option key={s.id} value={s.id} className="bg-card">
                 {s.label}
               </option>
@@ -72,10 +68,10 @@ export default function SpaceFilters({ count }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <button
-          onClick={() => apply({ category: undefined })}
+          onClick={() => apply({ category: "all" })}
           className={cn(
             "rounded-full border px-3.5 py-1.5 text-[11.5px] transition-colors",
-            !search.category
+            (!search.category || search.category === "all")
               ? "border-primary/50 bg-primary/10 text-primary"
               : "border-border text-muted-foreground hover:text-foreground"
           )}

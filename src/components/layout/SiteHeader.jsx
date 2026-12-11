@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, UserRound, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,7 @@ export default function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <Link
             to="/browse"
-            className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-[12px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground sm:flex"
+            className={cn("hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-[12px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground sm:flex", isAuthenticated && "md:max-lg:hidden")}
           >
             <Search className="h-3.5 w-3.5" />
             Search scenes
@@ -70,6 +70,10 @@ export default function SiteHeader() {
                 className="hidden h-9 items-center rounded-full bg-primary px-4 text-[12px] font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
               >
                 Publish a space
+              </Link>
+              <Link to="/account" title="My Account" aria-label="My Account" activeProps={{ className: "border-primary/40 text-foreground" }} className="hidden h-9 items-center gap-2 rounded-full border border-border px-2.5 text-muted-foreground hover:text-foreground md:flex">
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden whitespace-nowrap text-xs xl:inline">My Account</span>
               </Link>
               <button
                 type="button"
@@ -101,7 +105,7 @@ export default function SiteHeader() {
 
       {open && (
         <div className="border-t border-border/70 bg-background/95 px-5 py-3 md:hidden">
-          {NAV.map((item) => (
+          {(isAuthenticated ? [...NAV, { to: "/account", label: "My Account" }] : NAV).map((item) => (
             <Link
               key={item.to}
               to={item.to}

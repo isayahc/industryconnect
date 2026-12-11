@@ -7,6 +7,28 @@
         "admin",
         "user"
       ]
+    },
+    "display_name": {
+      "type": "string",
+      "description": "The user's preferred profile name",
+      "maxLength": 80
+    },
+    "store_category": {
+      "type": "string",
+      "enum": [
+        "all",
+        "manufacturing",
+        "game-worlds",
+        "sci-fi",
+        "asset-packs"
+      ]
+    },
+    "store_sort": {
+      "type": "string",
+      "enum": [
+        "new",
+        "popular"
+      ]
     }
   },
   "required": [

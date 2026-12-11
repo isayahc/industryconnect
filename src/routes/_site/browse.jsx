@@ -1,9 +1,13 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import SpaceCard from "@/components/spaces/SpaceCard";
 import SpaceFilters from "@/components/spaces/SpaceFilters";
 import { listSpaces } from "@/lib/server-fns";
+import { useAuth } from "@/lib/AuthContext";
+import { CATEGORY_BY_ID } from "@/lib/categories";
+import { STORE_SORTS } from "@/lib/storeBrowsing";
 
-const SORT_IDS = ["new", "popular"];
+const SORT_IDS = STORE_SORTS.map(({ id }) => id);
 
 export const Route = createFileRoute("/_site/browse")({
   validateSearch: (search) => ({
@@ -24,6 +28,16 @@ export const Route = createFileRoute("/_site/browse")({
 
 function Browse() {
   const spaces = Route.useLoaderData();
+  const { category, q, sort } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { user } = useAuth();
+  const preferredCategory = Object.hasOwn(CATEGORY_BY_ID, user?.store_category) ? user.store_category : undefined;
+  const preferredSort = user?.store_sort === 'popular' ? 'popular' : undefined;
+  const applyDefaults = !category && !q && !sort && Boolean(preferredCategory || preferredSort);
+
+  useEffect(() => {
+    if (applyDefaults) navigate({ search: { category: preferredCategory, sort: preferredSort }, replace: true });
+  }, [applyDefaults, navigate, preferredCategory, preferredSort]);
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
