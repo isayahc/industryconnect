@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MERIDIAN_MODELS } from '@/lib/meridianModels';
 
 const METAL = 0x2b333f;
 const DARK = 0x1a202a;
@@ -127,7 +128,8 @@ const BUILDERS = {
 };
 
 export function buildAsset(id, accent = "#d4ff3f") {
-  const builder = BUILDERS[id] || BUILDERS.crate;
+  const builder = Object.hasOwn(MERIDIAN_MODELS, id) ? MERIDIAN_MODELS[id] :
+    Object.hasOwn(BUILDERS, id) ? BUILDERS[id] : BUILDERS.crate;
   return builder(accent);
 }
 

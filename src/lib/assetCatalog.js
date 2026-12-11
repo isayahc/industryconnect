@@ -10,6 +10,10 @@ export const ASSET_CATALOG = [
   { id: "portal", label: "Transit portal", footprint: [2.6, 3.2, 0.6] },
   { id: "silo", label: "Powder silo", footprint: [2, 4, 2] },
   { id: "turbine", label: "Turbine", footprint: [2.4, 2.4, 2.4] },
+  { id: "meridian-core", label: "Prism Power Display", footprint: [2.85, 2.95, 2.85] },
+  { id: "meridian-console", label: "Twin-Screen Trade Console", footprint: [1.75, 1.7, 0.95] },
+  { id: "meridian-rack", label: "Modular Cargo Rack", footprint: [2.4, 2.22, 1.05] },
+  { id: "meridian-arch", label: "Segmented Transit Arch", footprint: [3.65, 3.23, 1.3] },
 ];
 
 export const ASSET_BY_ID = Object.fromEntries(ASSET_CATALOG.map((a) => [a.id, a]));
