@@ -26,6 +26,15 @@ base44 deploy         # or publish from the Base44 builder
 
 There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
 
+## Test checkout without a real charge
+
+1. Confirm that **Base44 Payments is in test mode** before submitting a payment. If you can’t confirm it, stop at the payment step.
+2. Sign in with a test buyer account, open a published space with a paid asset, and select **Buy** to open checkout.
+3. Use `4111 1111 1111 1111` for an **approved** test payment. After checkout, confirm the purchase is marked paid and the asset appears in the test buyer’s **Library**.
+4. Start a separate checkout for an asset the test buyer doesn’t own and use `4000 0000 0000 0002` for a **declined** test payment. Confirm the app does not grant access or add the asset to the Library.
+
+Use the **Testing Agent** to check the storefront flow up to the payment step without submitting payment. To exercise payment confirmation and asset access, complete the test-mode checkout manually. See [Base44 Payments test mode](https://docs.base44.com/api-reference/switch-wix-payments-test-mode).
+
 ## How the pieces fit
 
 - **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
