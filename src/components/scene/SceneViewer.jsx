@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { walkControls } from '@/lib/walkControls';
 import WalkToolbar from '@/components/scene/WalkToolbar';
+import FullscreenButton from '@/components/scene/FullscreenButton';
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildAsset, disposeTree } from "@/lib/sceneGeometry";
 
-export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420 }) {
+export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false }) {
+  const viewerRef = useRef(null);
   const mountRef = useRef(null);
+  const [expanded, setExpanded] = useState(false);
   const driver = useRef(null);
   const [walking,setWalking] = useState(false);
 
@@ -143,5 +146,13 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     };
   }, [scene, accent, autoRotate, height]);
 
-  return <div className={`relative ${className}`} style={{ height }}><div className="h-full w-full" ref={mountRef} />{scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} />}</div>;
+  return (
+    <div style={{ height }}>
+      <div ref={viewerRef} data-viewer-expanded={expanded || undefined} className={`${expanded ? 'fixed inset-0 z-[100] bg-background' : 'relative h-full'} fullscreen:!h-full fullscreen:w-full fullscreen:bg-background ${className}`}>
+        <div className="h-full w-full overflow-hidden" ref={mountRef} />
+        {fullscreen && <FullscreenButton viewerRef={viewerRef} canvasRef={mountRef} expanded={expanded} setExpanded={setExpanded} />}
+        {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} />}
+      </div>
+    </div>
+  );
 }

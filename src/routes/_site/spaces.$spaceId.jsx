@@ -62,7 +62,7 @@ function SpaceDetail() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
-          <div className="panel overflow-hidden">
+          <div className="panel overflow-hidden [&:has([data-viewer-expanded])]:!backdrop-filter-none">
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5">
               <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
                 scene viewer · orbit / POV
@@ -72,7 +72,7 @@ function SpaceDetail() {
               </span>
             </div>
             <div className="relative bg-[#07090d]">
-              <ScenePreview scene={scene} accent={accent} height={440} />
+              <ScenePreview scene={scene} accent={accent} height={440} fullscreen />
             </div>
           </div>
 
