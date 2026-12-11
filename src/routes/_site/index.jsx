@@ -4,8 +4,10 @@ import CategoryRail from "@/components/home/CategoryRail";
 import FeaturedSpaces from "@/components/home/FeaturedSpaces";
 import HowItWorks from "@/components/home/HowItWorks";
 import CreatorBand from "@/components/home/CreatorBand";
+import { listSpaces } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/")({
+  loader: () => listSpaces({ data: { sort: "popular" } }),
   head: () => ({
     meta: [
       { title: "Imaginable Spaces — a marketplace for impossible places" },
@@ -20,11 +22,12 @@ export const Route = createFileRoute("/_site/")({
 });
 
 function Home() {
+  const spaces = Route.useLoaderData();
   return (
     <>
-      <Hero />
+      <Hero space={spaces[0]} />
       <CategoryRail />
-      <FeaturedSpaces />
+      <FeaturedSpaces spaces={spaces.slice(0, 6)} />
       <HowItWorks />
       <CreatorBand />
     </>

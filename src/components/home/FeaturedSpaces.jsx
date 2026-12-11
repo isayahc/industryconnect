@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import SpaceCard from "@/components/spaces/SpaceCard";
-import { SAMPLE_SPACES } from "@/lib/sampleSpaces";
 
-export default function FeaturedSpaces({ spaces = SAMPLE_SPACES.slice(0, 6) }) {
+export default function FeaturedSpaces({ spaces = [] }) {
   return (
     <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
       <div className="flex items-end justify-between gap-6 border-t border-border/70 pt-12">
@@ -20,11 +19,26 @@ export default function FeaturedSpaces({ spaces = SAMPLE_SPACES.slice(0, 6) }) {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {spaces.map((space) => (
-          <SpaceCard key={space.id} space={space} />
-        ))}
-      </div>
+      {spaces.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-border px-6 py-16 text-center">
+          <p className="font-heading text-lg">The store is opening</p>
+          <p className="mx-auto mt-2 max-w-sm text-[13px] text-muted-foreground">
+            No scenes are published yet. Creators can list the first one from the workbench.
+          </p>
+          <Link
+            to="/studio"
+            className="mt-5 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[12.5px] font-semibold text-primary-foreground"
+          >
+            Open the workbench
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {spaces.map((space) => (
+            <SpaceCard key={space.id} space={space} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

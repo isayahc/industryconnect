@@ -1,6 +1,5 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
-import SiteHeader from "@/components/layout/SiteHeader";
-import SiteFooter from "@/components/layout/SiteFooter";
+import AppLayout from "@/components/layout/AppLayout";
 
 export const Route = createFileRoute("/_site")({
   component: SiteLayout,
@@ -8,12 +7,8 @@ export const Route = createFileRoute("/_site")({
 
 function SiteLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <SiteFooter />
-    </div>
+    <AppLayout>
+      <Outlet />
+    </AppLayout>
   );
 }

@@ -1,0 +1,126 @@
+{
+  "name": "Space",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "manufacturing",
+        "game-worlds",
+        "sci-fi",
+        "asset-packs"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple",
+        "yellow"
+      ]
+    },
+    "price": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "unlisted"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow"
+      ]
+    },
+    "scene": {
+      "type": "object"
+    },
+    "revision": {
+      "type": "number"
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "asset_count": {
+      "type": "number"
+    },
+    "downloads": {
+      "type": "number"
+    },
+    "sales_count": {
+      "type": "number"
+    },
+    "creator_name": {
+      "type": "string"
+    },
+    "creator_handle": {
+      "type": "string"
+    },
+    "licence": {
+      "type": "string"
+    },
+    "report_count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "published"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

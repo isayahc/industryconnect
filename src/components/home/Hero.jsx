@@ -3,9 +3,10 @@ import { ArrowRight, Boxes } from "lucide-react";
 import SceneWire from "@/components/scene/SceneWire";
 import { SAMPLE_SPACES } from "@/lib/sampleSpaces";
 
-const HERO_SCENE = SAMPLE_SPACES[0];
+const FALLBACK = SAMPLE_SPACES[0];
 
-export default function Hero() {
+export default function Hero({ space }) {
+  const HERO_SCENE = space || FALLBACK;
   return (
     <section className="relative overflow-hidden border-b border-border/70">
       <div className="grid-floor pointer-events-none absolute inset-0 opacity-40" />

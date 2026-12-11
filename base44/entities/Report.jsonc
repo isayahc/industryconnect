@@ -1,0 +1,70 @@
+{
+  "name": "Report",
+  "type": "object",
+  "properties": {
+    "space_id": {
+      "type": "string"
+    },
+    "space_title": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "stolen-assets",
+        "broken-scene",
+        "misleading",
+        "other"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "orange",
+        "gray"
+      ]
+    },
+    "details": {
+      "type": "string"
+    },
+    "reporter_email": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "resolved",
+        "dismissed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ]
+    }
+  },
+  "required": [
+    "space_id",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

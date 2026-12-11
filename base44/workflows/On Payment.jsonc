@@ -1,0 +1,43 @@
+{
+  "name": "On Payment",
+  "description": "Sweeps pending purchases and grants access once the payment provider confirms the charge",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_payment",
+      "events": [
+        "payment_succeeded",
+        "payment_refunded"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "on_payment",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "reconcile_purchases": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/payments/reconcile",
+            "method": "POST",
+            "body": {
+              "checkout_id": "${ .trigger.checkout_id }",
+              "payment_id": "${ .trigger.payment_id }",
+              "event_type": "${ .trigger.event_type }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Confirm payment and unlock the scene",
+            "description": "Idempotent purchase sweep"
+          }
+        }
+      }
+    ]
+  }
+}
