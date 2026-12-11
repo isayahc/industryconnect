@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import AssetDetailsDialog from '@/components/spaces/AssetDetailsDialog';
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { Boxes, Download, Layers, Ruler, ShieldCheck } from "lucide-react";
 import ScenePreview from "@/components/scene/ScenePreview";
@@ -29,6 +30,10 @@ function SpaceDetail() {
   const space = Route.useLoaderData();
   const { isAuthenticated } = useAuth();
   const [access, setAccess] = useState({ owned: false, isOwner: false });
+  const [selection, setSelection] = useState(null);
+  const selectAsset = useCallback((assetId, trigger, container) => {
+    setSelection({ assetId, trigger, container, spaceId: space.id });
+  }, [space.id]);
   const accent = categoryAccent(space.category);
   const scene = space.scene || {};
   const rooms = scene.rooms || [];
@@ -65,14 +70,15 @@ function SpaceDetail() {
           <div className="panel overflow-hidden [&:has([data-viewer-expanded])]:!backdrop-filter-none">
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5">
               <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                scene viewer · orbit / POV
+                scene viewer · select a model for details
               </span>
               <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70">
                 rev {space.revision || 1}
               </span>
             </div>
             <div className="relative bg-[#07090d]">
-              <ScenePreview scene={scene} accent={accent} height={440} fullscreen />
+              <ScenePreview scene={scene} accent={accent} height={440} fullscreen onSelectAsset={selectAsset} />
+              {selection?.spaceId === space.id && <AssetDetailsDialog space={space} selection={selection} access={access} onClose={() => setSelection(null)} />}
             </div>
           </div>
 
@@ -112,7 +118,7 @@ function SpaceDetail() {
               <ul className="mt-3 space-y-2">
                 {placements.map((p, i) => (
                   <li key={p.id || i} className="flex items-baseline justify-between gap-3 text-[12.5px]">
-                    <span className="text-foreground/90">{assetLabel(p.asset)}</span>
+                    <button type="button" className="text-left text-foreground/90 hover:text-primary hover:underline" aria-haspopup="dialog" onClick={(event) => selectAsset(p.asset, event.currentTarget)}>{assetLabel(p.asset)}</button>
                     <span className="font-mono text-[10px] text-muted-foreground/70">
                       {p.x}, {p.y} · {p.rotation || 0}°
                     </span>

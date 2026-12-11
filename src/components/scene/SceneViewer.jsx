@@ -6,8 +6,9 @@ import FullscreenButton from '@/components/scene/FullscreenButton';
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildAsset, disposeTree } from "@/lib/sceneGeometry";
+import { sceneAssetPicking } from '@/lib/sceneAssetPicking';
 
-export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false }) {
+export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false, onSelectAsset }) {
   const viewerRef = useRef(null);
   const mountRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -107,6 +108,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     });
 
     const collision = createWalkCollision(rooms);
+    const models = new Map();
     placements.forEach((p) => {
       const group = buildAsset(p.asset, acc);
       group.position.set(p.x, 0, p.y);
@@ -115,6 +117,12 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       group.scale.setScalar(scale);
       threeScene.add(group);
       collision.addModel(group);
+      if (onSelectAsset) models.set(group, p.asset);
+    });
+    const stopPicking = onSelectAsset && sceneAssetPicking(renderer.domElement, camera, models, (assetId) => {
+      const viewer = viewerRef.current;
+      const inFullscreen = document.fullscreenElement === viewer || viewer?.hasAttribute('data-viewer-expanded');
+      onSelectAsset(assetId, renderer.domElement, inFullscreen ? viewer : undefined);
     });
 
     const spawn = collision.spawn();
@@ -144,13 +152,14 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       cancelAnimationFrame(frame);
       observer.disconnect();
       driver.current = null;
+      stopPicking?.();
       walk.dispose();
       controls.dispose();
       disposeTree(threeScene);
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
-  }, [scene, accent, autoRotate, height]);
+  }, [scene, accent, autoRotate, height, onSelectAsset]);
 
   return (
     <div style={{ height }}>

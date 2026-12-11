@@ -15,7 +15,7 @@ export default function FullscreenButton({ viewerRef, canvasRef, expanded, setEx
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const escape = (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || viewerRef.current?.querySelector('[role="dialog"][data-state="open"]')) return;
       event.stopPropagation();
       setExpanded(false);
       buttonRef.current?.focus({ preventScroll: true });
@@ -25,7 +25,7 @@ export default function FullscreenButton({ viewerRef, canvasRef, expanded, setEx
       window.removeEventListener('keydown', escape, true);
       document.body.style.overflow = previous;
     };
-  }, [expanded, setExpanded]);
+  }, [expanded, setExpanded, viewerRef]);
 
   async function toggle() {
     const viewer = viewerRef.current;
