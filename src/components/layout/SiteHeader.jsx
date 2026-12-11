@@ -11,7 +11,7 @@ const NAV = [
 ];
 
 export default function SiteHeader() {
-  const { user, isAuthenticated, isLoadingAuth, navigateToLogin, logout } = useAuth();
+  const { isAuthenticated, isLoadingAuth, navigateToLogin, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -21,7 +21,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:gap-6 sm:px-8">
         <Link to="/" className="group flex items-center gap-3">
           <span className="relative grid h-8 w-8 place-items-center rounded-md border border-primary/40 bg-primary/10">
             <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_12px_hsl(var(--primary))]" />
@@ -62,7 +62,7 @@ export default function SiteHeader() {
           </Link>
 
           {isLoadingAuth ? (
-            <div className="h-9 w-24 animate-pulse rounded-full bg-secondary" />
+            <div className="h-9 w-[4.5rem] animate-pulse rounded-full bg-secondary" />
           ) : isAuthenticated ? (
             <div className="flex items-center gap-2">
               <Link
@@ -72,19 +72,20 @@ export default function SiteHeader() {
                 Publish a space
               </Link>
               <button
+                type="button"
                 onClick={() => logout()}
-                title={user?.email}
-                className="grid h-9 w-9 place-items-center rounded-full border border-border bg-secondary/60 font-mono text-[11px] uppercase text-foreground transition-colors hover:border-primary/40"
+                className="h-9 whitespace-nowrap rounded-full border border-border bg-secondary/60 px-3 text-[12px] font-medium text-foreground transition-colors hover:border-primary/40"
               >
-                {(user?.full_name || user?.email || "?").slice(0, 2)}
+                Log out
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => navigateToLogin()}
-              className="h-9 rounded-full bg-primary px-4 text-[12px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="h-9 whitespace-nowrap rounded-full bg-primary px-4 text-[12px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Sign in
+              Log in
             </button>
           )}
 
