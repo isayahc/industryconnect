@@ -15,6 +15,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
   const mountRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
   const driver = useRef(null);
+  const presenceConnection = useRef(null);
   const [walking,setWalking] = useState(false);
   const [canWalk, setCanWalk] = useState(null);
   const [presence, setPresence] = useState({ status: 'connecting', count: 0 });
@@ -141,6 +142,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     if (presenceRoom) {
       try {
         liveRoom = connectScenePresence(presenceRoom, threeScene, camera, setPresence);
+        presenceConnection.current = liveRoom;
       } catch {
         setPresence({ status: 'unavailable', count: 0 });
       }
@@ -182,6 +184,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       walk.dispose();
       controls.dispose();
       liveRoom?.dispose();
+      presenceConnection.current = null;
       disposeTree(threeScene);
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
@@ -194,7 +197,10 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
         <div className="relative h-full w-full overflow-hidden" ref={mountRef} />
         {fullscreen && <FullscreenButton viewerRef={viewerRef} canvasRef={mountRef} expanded={expanded} setExpanded={setExpanded} />}
         {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} canWalk={canWalk} />}
-        {presenceRoom && <ScenePresenceBadge presence={presence} />}
+        {presenceRoom && <ScenePresenceBadge presence={presence} onRetry={() => {
+          if (presenceConnection.current) presenceConnection.current.reconnect();
+          else window.location.reload();
+        }} />}
       </div>
     </div>
   );

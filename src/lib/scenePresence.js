@@ -4,7 +4,8 @@ import { createSceneAvatar } from '@/lib/sceneAvatar';
 
 export function connectScenePresence(roomId, scene, camera, notify) {
   const avatars = new Map();
-  const room = base44.actors.SpacePresence(roomId).connect();
+  const roomRef = base44.actors.SpacePresence(roomId);
+  let room, sub, refusal;
   let self, awaiting = false, nextSend = 0, lastSent = 0, previous;
   let lastReply = performance.now(), lastFrame = lastReply, status = '', count = -1;
 
@@ -28,9 +29,13 @@ export function connectScenePresence(roomId, scene, camera, notify) {
     avatar.target = { x, z, yaw };
     avatar.seen = performance.now();
   }
-  const sub = room.subscribe((msg) => {
+  function onMessage(msg) {
     const now = performance.now();
-    if (msg.type === 'welcome') {
+    if (msg.type === 'unavailable') {
+      refusal = msg.reason;
+      sub?.unsubscribe();
+      room?.close();
+    } else if (msg.type === 'welcome') {
       for (const id of avatars.keys()) remove(id);
       self = msg.id;
       msg.walkers.forEach(update);
@@ -44,9 +49,23 @@ export function connectScenePresence(roomId, scene, camera, notify) {
     } else if (msg.type === 'pose') {
       update(msg);
     } else if (msg.type === 'leave') remove(msg.id);
-  });
+  }
+
+  function reconnect() {
+    sub?.unsubscribe();
+    room?.close();
+    for (const id of avatars.keys()) remove(id);
+    self = undefined;
+    refusal = undefined;
+    awaiting = false;
+    lastReply = performance.now();
+    room = roomRef.connect();
+    sub = room.subscribe(onMessage);
+  }
+  reconnect();
 
   return {
+    reconnect,
     tick(now, walking) {
       const blend = 1 - Math.exp(-16 * Math.max(0, now - lastFrame) / 1000);
       lastFrame = now;
@@ -59,7 +78,7 @@ export function connectScenePresence(roomId, scene, camera, notify) {
         const angle = avatar.body.rotation.y;
         avatar.body.rotation.y += Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle)) * blend;
       }
-      if (self && !awaiting && now >= nextSend) {
+      if (!refusal && self && !awaiting && now >= nextSend) {
         const p = camera.position;
         const pose = walking ? [p.x, p.z, p.y, Math.atan2(Math.sin(camera.rotation.y), Math.cos(camera.rotation.y))] : null;
         const changed = pose ? !previous || pose.some((value, i) => Math.abs(value - previous[i]) >= 0.005) : previous !== null;
@@ -71,7 +90,7 @@ export function connectScenePresence(roomId, scene, camera, notify) {
           nextSend = now + 80;
         }
       }
-      const current = now - lastReply > 7500 ? 'unavailable' : self ? 'live' : 'connecting';
+      const current = refusal || (now - lastReply > 7500 ? 'unavailable' : self ? 'live' : 'connecting');
       if (status !== current || count !== avatars.size) {
         status = current;
         count = avatars.size;
