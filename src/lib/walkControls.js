@@ -26,8 +26,16 @@ export function walkControls(camera, orbit, canvas, collision, spawn, notify) {
   return { toggle, press:(key,down)=> down ? keys.add(key) : keys.delete(key), dispose:()=>listeners.abort(), update(now) {
     const dt=Math.min((now-last)/1000,.05); last=now;
     if (!active) {orbit.update();return;}
-    const f=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
-    const r=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+    const turn = Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight'));
+    const tilt = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'));
+    if (turn || tilt) {
+      yaw += turn * dt * 1.8;
+      pitch = MathUtils.clamp(pitch + tilt * dt * 1.8, -1.45, 1.45);
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    }
+    const f = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+    const r = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+    if (!f && !r) return;
     const step=dt*4/Math.max(1,Math.hypot(f,r));
     collision.move(camera.position, (Math.cos(yaw)*r-Math.sin(yaw)*f)*step, (-Math.sin(yaw)*r-Math.cos(yaw)*f)*step);
   }};
