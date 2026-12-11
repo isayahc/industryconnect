@@ -30,7 +30,7 @@ export default function Hero({ space }) {
           <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
             A marketplace for spatial scenes with no real-world equivalent — lights-out foundries,
             orbital depots, playable districts. Author them in the open-industries workbench, preview
-            every room in 3D, and sell the package.
+            every room in 3D, and sell the assets inside.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -52,7 +52,7 @@ export default function Hero({ space }) {
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-border/70 pt-6">
             {[
-              ["Packages", "scene + assets"],
+              ["Shop", "assets + bundles"],
               ["Preview", "3D, in-browser"],
               ["Licence", "studio-ready"],
             ].map(([k, v]) => (
@@ -97,7 +97,7 @@ export default function Hero({ space }) {
                 <p className="font-mono text-[10px] text-muted-foreground/70">@{HERO_SCENE.creator}</p>
               </div>
               <span className="rounded-full bg-primary px-3 py-1.5 font-mono text-[11px] font-medium text-primary-foreground">
-                ${HERO_SCENE.price}
+                Free to explore
               </span>
             </div>
           </div>

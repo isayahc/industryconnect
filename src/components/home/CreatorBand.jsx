@@ -18,8 +18,8 @@ export default function CreatorBand() {
               Your scenes are inventory.
             </h2>
             <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">
-              Sell a finished world, a room kit, or a single machine set. Listings stay private until
-              you publish, and every sale lands in your dashboard with a download count attached.
+              Sell a single machine or bundle the assets in your space. Listings stay private until
+              you publish, and each asset or bundle sale appears in your dashboard.
             </p>
           </div>
           <Link

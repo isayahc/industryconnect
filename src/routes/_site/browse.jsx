@@ -3,7 +3,7 @@ import SpaceCard from "@/components/spaces/SpaceCard";
 import SpaceFilters from "@/components/spaces/SpaceFilters";
 import { listSpaces } from "@/lib/server-fns";
 
-const SORT_IDS = ["new", "price-asc", "price-desc", "popular"];
+const SORT_IDS = ["new", "popular"];
 
 export const Route = createFileRoute("/_site/browse")({
   validateSearch: (search) => ({
@@ -31,8 +31,7 @@ function Browse() {
         <p className="mono-label">the store</p>
         <h1 className="mt-3 font-heading text-3xl font-semibold sm:text-4xl">Every scene, catalogued</h1>
         <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-          Authored declaratively, previewed before you buy, delivered as a scene package you can drop
-          into your own pipeline.
+          Step inside a space for free, then shop its 3D assets individually or as a bundle.
         </p>
       </div>
 

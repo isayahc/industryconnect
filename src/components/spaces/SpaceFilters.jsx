@@ -7,8 +7,7 @@ import { cn } from "@/lib/utils";
 const SORTS = [
   { id: "new", label: "Newest" },
   { id: "popular", label: "Most downloaded" },
-  { id: "price-asc", label: "Price: low to high" },
-  { id: "price-desc", label: "Price: high to low" },
+
 ];
 
 export default function SpaceFilters({ count }) {

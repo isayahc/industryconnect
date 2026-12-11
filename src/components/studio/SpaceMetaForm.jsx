@@ -49,17 +49,7 @@ export default function SpaceMetaForm({ meta, onChange }) {
               ))}
             </select>
           </div>
-          <div>
-            <label className="text-[11.5px] text-muted-foreground">Price (USD)</label>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={meta.price}
-              onChange={set("price")}
-              className={`mt-1.5 ${field} font-mono`}
-            />
-          </div>
+
         </div>
         <div>
           <label className="text-[11.5px] text-muted-foreground">Licence</label>

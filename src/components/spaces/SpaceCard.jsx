@@ -25,7 +25,7 @@ export default function SpaceCard({ space, compact = false }) {
           {categoryLabel(space.category)}
         </span>
         <span className="absolute right-3 top-3 rounded-full border border-border/80 bg-background/70 px-2.5 py-1 font-mono text-[10px] text-foreground backdrop-blur">
-          ${space.price}
+          Free to explore
         </span>
       </div>
 

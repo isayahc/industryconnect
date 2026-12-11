@@ -25,14 +25,14 @@ function ThankYou() {
       return;
     }
     let cancelled = false;
-    let timer;
+    let timer, tries = 0;
 
     const run = async () => {
       try {
         const result = await confirmCheckout({ data: { checkoutId } });
         if (cancelled) return;
         setState(result);
-        if (result.status === "pending" && attempts < 5) {
+        if (result.status === 'pending' && ++tries < 6) {
           setAttempts((n) => n + 1);
           timer = setTimeout(run, 3000);
         }
@@ -46,7 +46,7 @@ function ThankYou() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search.checkout_id, attempts]);
+  }, [search.checkout_id]);
 
   const paid = state.status === "paid";
   const pending = state.status === "checking" || state.status === "pending";
@@ -70,14 +70,14 @@ function ThankYou() {
       </div>
 
       <h1 className="mt-6 font-heading text-2xl font-semibold sm:text-3xl">
-        {paid ? "The scene is yours" : pending ? "Confirming your payment" : "We couldn't confirm this order yet"}
+        {paid ? "Your assets are ready" : pending ? "Confirming your payment" : "We couldn't confirm this order yet"}
       </h1>
 
       <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
         {paid
-          ? "It's in your library now, with the scene package ready to download."
+          ? "Your asset files are ready. Open your library with the account you used, or sign in with your checkout email for a guest purchase."
           : pending
-            ? "The payment provider is still settling the charge. This page updates on its own — keep it open."
+            ? "The payment provider is still settling the charge. Your assets will appear in your library once it is confirmed."
             : "If you completed a payment, it will appear in your library as soon as the provider confirms it."}
       </p>
 

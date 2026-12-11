@@ -3,13 +3,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { startCheckout } from "@/lib/server-fns";
 
-export default function BuyButton({ space, owned, disabledReason }) {
+export default function BuyButton({ space, offer, disabledReason }) {
   const start = useServerFn(startCheckout);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function handleBuy() {
-    if (owned || busy) return;
+    if (busy) return;
     setError("");
     // The provider's checkout refuses to load in a frame, and the editor preview runs the app in
     // one: open the tab before any await so the popup blocker allows it.
@@ -22,12 +22,13 @@ export default function BuyButton({ space, owned, disabledReason }) {
 
     setBusy(true);
     try {
-      const result = await start({ data: { spaceId: space.id } });
+      const result = await start({ data: { spaceId: space.id, productId: offer.id } });
       if (!result.ok) throw new Error(result.error);
       window.localStorage.setItem("pending_checkout", result.checkoutId || "");
       if (tab) {
         tab.opener = null;
         tab.location.replace(result.redirectUrl);
+        setBusy(false);
       } else {
         window.location.assign(result.redirectUrl);
       }
@@ -38,13 +39,7 @@ export default function BuyButton({ space, owned, disabledReason }) {
     }
   }
 
-  if (owned) {
-    return (
-      <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-center text-[12px] text-primary">
-        You own this space
-      </div>
-    );
-  }
+
 
   return (
     <div>
@@ -54,7 +49,7 @@ export default function BuyButton({ space, owned, disabledReason }) {
         className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {busy ? "Opening checkout…" : `Buy for $${space.price}`}
+        {busy ? "Opening checkout…" : `Buy ${offer.id === 'bundle' ? 'bundle' : 'asset'}`}
       </button>
       {disabledReason && <p className="mt-2 text-[11px] text-muted-foreground">{disabledReason}</p>}
       {error && <p className="mt-2 text-[11px] text-destructive">{error}</p>}

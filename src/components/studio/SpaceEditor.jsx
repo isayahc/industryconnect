@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CheckCircle2, Copy, Loader2, Rocket, Save } from "lucide-react";
 import SpaceMetaForm from "@/components/studio/SpaceMetaForm";
+import AssetPricing from '@/components/studio/AssetPricing';
 import SceneEditor from "@/components/studio/SceneEditor";
 import ScenePreview from "@/components/scene/ScenePreview";
 import { checkScene, saveSpace } from "@/lib/server-fns";
@@ -20,7 +21,7 @@ export default function SpaceEditor({ space }) {
     tagline: space?.tagline || "",
     description: space?.description || "",
     category: space?.category || "manufacturing",
-    price: space?.price ?? 120,
+
     licence: space?.licence || "Studio licence",
   });
   const [scene, setScene] = useState(() => cloneScene(space?.scene));
@@ -41,7 +42,7 @@ export default function SpaceEditor({ space }) {
           tagline: meta.tagline,
           description: meta.description,
           category: meta.category,
-          price: Number(meta.price) || 0,
+
           licence: meta.licence,
           scene,
           publish,
@@ -101,6 +102,7 @@ export default function SpaceEditor({ space }) {
         <div className="space-y-5">
           <SpaceMetaForm meta={meta} onChange={setMeta} />
           <SceneEditor scene={scene} onChange={setScene} />
+          <AssetPricing scene={scene} onChange={setScene} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">

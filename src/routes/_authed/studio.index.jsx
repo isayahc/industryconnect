@@ -34,9 +34,9 @@ function StudioHome() {
 
   const stats = [
     { label: "Published", value: data.published, icon: Rocket },
-    { label: "Downloads", value: data.downloads, icon: Download },
+    { label: "Sales", value: data.soldCount, icon: Download },
     { label: "Revenue", value: `$${data.revenue.toFixed(2)}`, icon: Wallet },
-    { label: "Listings", value: data.spaces.length, icon: Boxes },
+    { label: "Listings", value: data.listingCount, icon: Boxes },
   ];
 
   return (
@@ -70,7 +70,7 @@ function StudioHome() {
         <div className="mt-10 rounded-2xl border border-dashed border-border px-6 py-20 text-center">
           <p className="font-heading text-lg">No scenes yet</p>
           <p className="mx-auto mt-2 max-w-sm text-[13px] text-muted-foreground">
-            Author your first space in the workbench — rooms, placements, a price — and publish it to the store.
+            Author your first space in the workbench — rooms, placements, and asset prices — and publish it to the store.
           </p>
           <Link
             to="/studio/new"
@@ -105,7 +105,7 @@ function StudioHome() {
                 </div>
                 <p className="mt-1 truncate text-[12px] text-muted-foreground">{space.tagline || "No tagline yet"}</p>
                 <p className="mt-1.5 font-mono text-[10px] text-muted-foreground/60">
-                  ${space.price} · {space.downloads || 0} downloads · rev {space.revision || 1}
+                  {space.asset_count || 0} assets · rev {space.revision || 1}
                 </p>
               </div>
 
@@ -148,7 +148,7 @@ function StudioHome() {
             {data.sales.slice(0, 8).map((sale) => (
               <div key={sale.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-[12.5px]">{sale.space_title}</p>
+                  <p className="truncate text-[12.5px]">{sale.product_title || 'Past sale'} · {sale.space_title}</p>
                   <p className="font-mono text-[10px] text-muted-foreground/60">
                     {sale.buyer_email || "guest buyer"} · {new Date(sale.created_date).toLocaleDateString("en-US")}
                   </p>

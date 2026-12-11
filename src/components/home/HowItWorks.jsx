@@ -12,7 +12,7 @@ const STEPS = [
   {
     n: "03",
     title: "Publish and sell",
-    body: "Name it, price it, list it. Buyers get the scene package plus permanent in-app viewing in their library.",
+    body: "Set prices for your models and optionally offer a bundle. Buyers download the assets they own from their library.",
   },
 ];
 

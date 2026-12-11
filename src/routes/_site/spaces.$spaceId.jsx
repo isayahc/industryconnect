@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { Boxes, Download, Layers, Ruler, ShieldCheck } from "lucide-react";
 import ScenePreview from "@/components/scene/ScenePreview";
-import BuyButton from "@/components/payments/BuyButton";
+import AssetShelf from '@/components/spaces/AssetShelf';
 import ReportDialog from "@/components/spaces/ReportDialog";
 import { getSpace, getSpaceAccess } from "@/lib/server-fns";
 import { categoryAccent, categoryLabel } from "@/lib/categories";
 import { assetLabel } from "@/lib/assetCatalog";
-import { downloadScenePackage } from "@/lib/downloadPackage";
+
 import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/spaces/$spaceId")({
@@ -140,26 +140,7 @@ function SpaceDetail() {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="panel p-5">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="mono-label">price</p>
-                <p className="mt-1 font-heading text-3xl font-semibold">${space.price}</p>
-              </div>
-              <span
-                className="rounded-full border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em]"
-                style={{ borderColor: `${accent}55`, color: accent }}
-              >
-                {categoryLabel(space.category)}
-              </span>
-            </div>
-
-            <div className="mt-5">
-              <BuyButton
-                space={space}
-                owned={access.owned}
-                disabledReason={access.isOwner ? "This is your own listing." : undefined}
-              />
-            </div>
+            <AssetShelf space={space} access={access} />
 
             <div className="mt-5 space-y-3 border-t border-border/70 pt-4">
               <Row icon={Ruler} label="Format" value={`${scene.units || "m"} · ${rooms.length} rooms`} />
@@ -168,15 +149,7 @@ function SpaceDetail() {
               <Row icon={ShieldCheck} label="Licence" value={space.licence || "Studio licence"} />
             </div>
 
-            {access.owned && (
-              <button
-                onClick={() => downloadScenePackage(space)}
-                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 text-[12.5px] font-medium text-primary"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Download scene package
-              </button>
-            )}
+
 
             <div className="mt-5 border-t border-border/70 pt-4">
               <p className="mono-label">creator</p>

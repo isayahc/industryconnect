@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/payments/reconcile")({
         const paymentId = typeof body.payment_id === "string" ? body.payment_id : "";
 
         try {
-          const refunded = paymentId ? await reconcileRefund(admin, paymentId) : [];
+          const refunded = body.event_type === 'payment_refunded' ? await reconcileRefund(admin, paymentId) : [];
           let single = null;
           if (checkoutId) {
             const page = await admin.entities.Purchase.filter({ checkout_id: checkoutId }, { limit: 1 });

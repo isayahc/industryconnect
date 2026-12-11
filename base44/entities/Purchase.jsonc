@@ -14,6 +14,24 @@
     "space_title": {
       "type": "string"
     },
+    "product_id": {
+      "type": "string"
+    },
+    "product_title": {
+      "type": "string"
+    },
+    "asset_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "model_accent": {
+      "type": "string"
+    },
+    "licence": {
+      "type": "string"
+    },
     "seller_id": {
       "type": "string"
     },

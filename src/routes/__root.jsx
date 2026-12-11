@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Buy and sell spatial scenes that could never exist in the real world. Authored in the open-industries workbench, previewed in 3D, delivered as scene packages.",
+          "Explore impossible spaces in 3D and collect the models inside them, individually or as asset bundles.",
       },
     ],
     links: [

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { sceneDigest, sceneStats, validateSceneShape } from "@/lib/scene-package.server";
 import { reconcilePurchase } from "@/lib/payments.server";
 
+import { offersFor, placedAssets } from '@/lib/assetOffers';
 const CATEGORIES = ["manufacturing", "game-worlds", "sci-fi", "asset-packs"];
 
 const SORTS = {
@@ -66,14 +67,14 @@ export const getSpaceAccess = createServerFn({ method: "GET" })
     const owned = await base44.entities.Purchase.filter(
       {
         space_id: data.spaceId,
-        status: "paid",
-        $or: [{ buyer_user_id: user.id }, { buyer_email: user.email }],
+        status: "paid", granted: true,
+        $or: [{ buyer_user_id: user.id }, { buyer_email: user.email, buyer_user_id: '' }],
       },
-      { limit: 1 }
+      { limit: 200 }
     );
     const space = await base44.entities.Space.get(data.spaceId).catch(() => null);
     return {
-      owned: (owned.items ?? []).length > 0,
+      assets: [...new Set((owned.items ?? []).flatMap(p => p.asset_ids || []))],
       isOwner: space?.created_by_id === user.id,
       isAdmin: user.role === "admin",
     };
@@ -88,7 +89,7 @@ export const saveSpace = createServerFn({ method: "POST" })
       tagline: z.string().max(200).optional(),
       description: z.string().max(4000).optional(),
       category: z.enum(CATEGORIES),
-      price: z.number().min(0).max(100000),
+
       licence: z.string().max(160).optional(),
       scene: z.any(),
       publish: z.boolean().optional(),
@@ -101,6 +102,11 @@ export const saveSpace = createServerFn({ method: "POST" })
     const problems = validateSceneShape(data.scene);
     if (problems.length) return { ok: false, errors: problems };
 
+    const ids = placedAssets(data.scene);
+    for (const id of [...ids, ...(ids.length > 1 ? ['bundle'] : [])]) {
+      const value = data.scene.offers?.[id];
+      if (value != null && value !== '' && !offersFor(data.scene).some(o => o.id === id)) return {ok:false, errors:['Enter an asset price between $0.50 and $100,000, or leave it blank.']};
+    }
     const digest = sceneDigest(data.scene);
     const stats = sceneStats(data.scene);
     const payload = {
@@ -108,7 +114,7 @@ export const saveSpace = createServerFn({ method: "POST" })
       tagline: (data.tagline || "").trim(),
       description: (data.description || "").trim(),
       category: data.category,
-      price: Math.round(data.price * 100) / 100,
+
       licence: (data.licence || "Studio licence").trim(),
       scene: data.scene,
       asset_count: stats.assets,
@@ -181,18 +187,20 @@ export const myStudio = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { user } = context;
     const base44 = context.getBase44();
-    const [spaces, sales] = await Promise.all([
+    const [spaces, sales, totals, published, listingCount] = await Promise.all([
       base44.entities.Space.filter({ created_by_id: user.id }, { sort: "-created_date", limit: 60 }),
-      base44.entities.Purchase.filter({ seller_id: user.id, status: "paid" }, { sort: "-created_date", limit: 60 }),
+      base44.entities.Purchase.filter({ seller_id: user.id, status: 'paid' }, { sort:'-created_date', limit:60 }),
+      base44.entities.Purchase.aggregate({query:{seller_id:user.id,status:'paid'},sum:['amount']}),
+      base44.entities.Space.count({created_by_id:user.id,status:'published'}),
+      base44.entities.Space.count({created_by_id:user.id}),
     ]);
     const items = spaces.items ?? [];
     const sold = sales.items ?? [];
     return {
       spaces: items,
       sales: sold,
-      revenue: sold.reduce((sum, p) => sum + (Number(p.amount) || 0), 0) / 100,
-      published: items.filter((s) => s.status === "published").length,
-      downloads: items.reduce((sum, s) => sum + (s.downloads || 0), 0),
+      revenue:(totals.rows?.[0]?.sum_amount || 0)/100,
+      soldCount:totals.rows?.[0]?.count || 0, published, listingCount,
     };
   });
 
@@ -203,27 +211,17 @@ export const myLibrary = createServerFn({ method: "GET" })
     const admin = context.getBase44().asServiceRole;
     const purchases = await admin.entities.Purchase.filter(
       {
-        status: "paid",
-        $or: [{ buyer_user_id: user.id }, { buyer_email: user.email }],
+        status: "paid", granted: true, product_id: {$exists:true},
+        $or: [{ buyer_user_id: user.id }, { buyer_email: user.email, buyer_user_id: '' }],
       },
-      { sort: "-created_date", limit: 80 }
+      { sort: "-created_date", limit: 200 }
     );
-    const list = purchases.items ?? [];
-    const ids = [...new Set(list.map((p) => p.space_id).filter(Boolean))];
-    const spaces = ids.length
-      ? (await admin.entities.Space.filter({ id: { $in: ids } }, { limit: 80 })).items ?? []
-      : [];
-    const byId = Object.fromEntries(spaces.map((s) => [s.id, s]));
-    return {
-      items: list
-        .map((purchase) => ({ purchase, space: byId[purchase.space_id] }))
-        .filter((entry) => entry.space),
-    };
+    return {items: purchases.items ?? []};
   });
 
 // Public by design: storefront buyers often have no account, so checkout never requires one.
 export const startCheckout = createServerFn({ method: "POST" })
-  .validator(z.object({ spaceId: z.string() }))
+  .validator(z.object({ spaceId: z.string().min(1).max(100), productId: z.string().min(1).max(64) }))
   .handler(async ({ data, context }) => {
     const visitor = context.getBase44();
     const admin = visitor.asServiceRole;
@@ -232,22 +230,23 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (!space || space.status !== "published") {
       return { ok: false, error: "This space is not for sale right now." };
     }
-    const amount = Math.round(Number(space.price) * 100);
-    if (!Number.isFinite(amount) || amount < 50) {
-      return { ok: false, error: "This listing's price is below the minimum the payment provider accepts." };
-    }
+    const product = offersFor(space.scene).find(o => o.id === data.productId);
+    if (!product) return {ok:false,error:'This asset offer is not available.'};
+    const amount = product.cents;
 
     const me = await visitor.auth.me().catch(() => null);
 
     try {
       const checkout = await admin.payments.createCheckout({
-        items: [{ name: space.title, amount, quantity: 1 }],
+        items: [{ name: `${space.title}: ${product.title}`, amount, quantity: 1 }],
         success_path: "/thank-you",
       });
       await admin.entities.Purchase.create({
         checkout_id: checkout.checkout_id,
         space_id: space.id,
         space_title: space.title,
+        product_id: product.id, product_title: product.title, asset_ids: product.assets,
+        model_accent: space.scene.palette?.accent || '#d4ff3f', licence: space.licence || 'Studio licence',
         seller_id: space.created_by_id,
         buyer_email: me?.email || "",
         buyer_user_id: me?.id || "",

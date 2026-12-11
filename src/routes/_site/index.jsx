@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_site/")({
       {
         name: "description",
         content:
-          "Buy and sell spatial scenes that could never exist in the real world. Authored in the open-industries workbench, previewed in 3D, delivered as scene packages.",
+          "Explore impossible spaces in 3D and shop individual models or bundles from their creators.",
       },
     ],
   }),

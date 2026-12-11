@@ -28,7 +28,7 @@ export default function SiteFooter() {
           <p className="font-heading text-sm font-semibold tracking-[0.16em]">IMAGINABLE SPACES</p>
           <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
             A marketplace for spatial scenes that could never exist in the real world. Authored in
-            the open-industries workbench, delivered as portable scene packages.
+            the open-industries workbench, with individual models and bundles to collect.
           </p>
           <p className="mono-label mt-6">scene format · astra.scene v1</p>
         </div>
