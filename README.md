@@ -35,6 +35,12 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 
 Use the **Testing Agent** to check the storefront flow up to the payment step without submitting payment. To exercise payment confirmation and asset access, complete the test-mode checkout manually. See [Base44 Payments test mode](https://docs.base44.com/api-reference/switch-wix-payments-test-mode).
 
+## Meridian Supply layout prototype
+
+In Studio, open **Try layout** on Meridian Supply. The prototype saves one layout per listing revision, browser and account. It does not amend the listing or publish. Without compiled bindings it runs in explicitly labeled local preview mode.
+
+To enable FormaRust, build the upstream browser bindings from FormaRust commit `0afaac9fdaeaa5d9506420458e1425f3cecbd756` using [its browser build instructions](https://github.com/Mapped-Assembly/FormaRust/blob/0afaac9fdaeaa5d9506420458e1425f3cecbd756/docs/browser-runtime.md). Copy the generated `forma_wasm.js` and `forma_wasm_bg.wasm` together from `bindings/browser/pkg/` into `src/vendor/forma/`, then restart the dev server or build the app again. The prototype uses the editor binding only, not the MuJoCo package. Meridian's renderer supplies the visuals; FormaRust receives a flat portable layout with product metadata and commits revision-checked placements.
+
 ## How the pieces fit
 
 - **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.

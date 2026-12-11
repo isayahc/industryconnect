@@ -109,7 +109,10 @@ function StudioHome() {
                 </p>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {space.scene?.showcase === 'meridian-supply' && (
+                  <Link to="/studio/$spaceId/layout" params={{ spaceId: space.id }} className="inline-flex h-9 items-center rounded-full border border-border px-3.5 text-[11.5px] hover:border-primary/40">Try layout</Link>
+                )}
                 <button
                   onClick={() => toggle(space)}
                   disabled={busy === space.id}
