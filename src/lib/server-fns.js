@@ -5,6 +5,7 @@ import { sceneDigest, sceneStats, validateSceneShape } from "@/lib/scene-package
 import { reconcilePurchase } from "@/lib/payments.server";
 
 import { offersFor, placedAssets } from '@/lib/assetOffers';
+import { loadAssetCatalog } from '@/lib/assetCatalog.server';
 const CATEGORIES = ["manufacturing", "game-worlds", "sci-fi", "asset-packs"];
 
 const SORTS = {
@@ -99,13 +100,15 @@ export const saveSpace = createServerFn({ method: "POST" })
     const { user } = context;
     const base44 = context.getBase44();
 
-    const problems = validateSceneShape(data.scene);
+    const catalog = await loadAssetCatalog(base44);
+    const problems = validateSceneShape(data.scene, catalog);
     if (problems.length) return { ok: false, errors: problems };
 
-    const ids = placedAssets(data.scene);
+    const ids = placedAssets(data.scene, catalog);
+    const priced = new Set(offersFor(data.scene, catalog).map(o => o.id));
     for (const id of [...ids, ...(ids.length > 1 ? ['bundle'] : [])]) {
       const value = data.scene.offers?.[id];
-      if (value != null && value !== '' && !offersFor(data.scene).some(o => o.id === id)) return {ok:false, errors:['Enter an asset price between $0.50 and $100,000, or leave it blank.']};
+      if (value != null && value !== '' && !priced.has(id)) return {ok:false, errors:['Enter an asset price between $0.50 and $100,000, or leave it blank.']};
     }
     const digest = sceneDigest(data.scene);
     const stats = sceneStats(data.scene);
@@ -156,8 +159,8 @@ export const saveSpace = createServerFn({ method: "POST" })
 export const checkScene = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ scene: z.any() }))
-  .handler(async ({ data }) => {
-    const errors = validateSceneShape(data.scene);
+  .handler(async ({ data, context }) => {
+    const errors = validateSceneShape(data.scene, await loadAssetCatalog(context.getBase44()));
     return {
       ok: errors.length === 0,
       errors,
@@ -230,7 +233,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (!space || space.status !== "published") {
       return { ok: false, error: "This space is not for sale right now." };
     }
-    const product = offersFor(space.scene).find(o => o.id === data.productId);
+    const catalog = await loadAssetCatalog(visitor);
+    const product = offersFor(space.scene, catalog).find(o => o.id === data.productId);
     if (!product) return {ok:false,error:'This asset offer is not available.'};
     const amount = product.cents;
     const receiptToken = crypto.randomUUID();

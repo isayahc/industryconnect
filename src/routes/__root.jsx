@@ -5,8 +5,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
+import { getAssetCatalog } from "@/lib/assetCatalogQuery";
 
 export const Route = createRootRoute({
+  loader: () => getAssetCatalog(),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

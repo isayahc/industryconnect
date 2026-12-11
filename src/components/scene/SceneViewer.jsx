@@ -9,8 +9,10 @@ import { buildAsset, disposeTree } from "@/lib/sceneGeometry";
 import { sceneAssetPicking } from '@/lib/sceneAssetPicking';
 import { connectScenePresence } from '@/lib/scenePresence';
 import ScenePresenceBadge from '@/components/scene/ScenePresenceBadge';
+import { useAssetCatalog } from '@/hooks/useAssetCatalog';
 
 export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false, onSelectAsset, presenceRoom }) {
+  const catalog = useAssetCatalog();
   const viewerRef = useRef(null);
   const mountRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -115,7 +117,9 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     const collision = createWalkCollision(rooms);
     const models = new Map();
     placements.forEach((p) => {
-      const group = buildAsset(p.asset, acc);
+      const asset = catalog[p.asset];
+      if (!asset?.parts?.length) return;
+      const group = buildAsset(asset, acc);
       group.position.set(p.x, 0, p.y);
       group.rotation.y = THREE.MathUtils.degToRad(p.rotation || 0);
       const scale = p.scale || 1;
@@ -189,7 +193,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
-  }, [scene, accent, autoRotate, height, onSelectAsset, presenceRoom]);
+  }, [scene, accent, autoRotate, height, onSelectAsset, presenceRoom, catalog]);
 
   return (
     <div style={{ height }}>

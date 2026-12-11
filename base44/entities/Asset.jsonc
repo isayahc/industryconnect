@@ -1,0 +1,123 @@
+{
+  "name": "Asset",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Stable key used by scene placements and purchases; do not rename after use."
+    },
+    "label": {
+      "type": "string"
+    },
+    "footprint": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "sort_order": {
+      "type": "integer"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "string",
+            "enum": [
+              "box",
+              "roundBox",
+              "cylinder",
+              "cone",
+              "sphere",
+              "torus"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "rotation": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "surface": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string"
+              },
+              "emissive": {
+                "type": "string"
+              },
+              "roughness": {
+                "type": "number"
+              },
+              "metalness": {
+                "type": "number"
+              },
+              "emissiveIntensity": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "color",
+              "emissive",
+              "roughness",
+              "metalness",
+              "emissiveIntensity"
+            ]
+          },
+          "cast_shadow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shape",
+          "args",
+          "position",
+          "rotation",
+          "surface"
+        ]
+      }
+    }
+  },
+  "required": [
+    "key",
+    "label",
+    "footprint",
+    "parts"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,11 +1,12 @@
 import { Plus, Trash2 } from "lucide-react";
-import { ASSET_CATALOG } from "@/lib/assetCatalog";
+import { useAssetCatalog } from "@/hooks/useAssetCatalog";
 import { newPlacementId, newRoomId } from "@/lib/sceneDefaults";
 
 const cell =
   "h-8 w-full rounded-md border border-border bg-background px-1.5 font-mono text-[11px] outline-none focus:border-primary/40";
 
 export default function SceneEditor({ scene, onChange }) {
+  const assets = Object.values(useAssetCatalog());
   const rooms = scene.rooms || [];
   const placements = scene.placements || [];
   const patch = (next) => onChange({ ...scene, ...next });
@@ -76,11 +77,12 @@ export default function SceneEditor({ scene, onChange }) {
       <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-4">
         <p className="mono-label">placements</p>
         <button
+          disabled={!assets.length}
           onClick={() =>
             patch({
               placements: [
                 ...placements,
-                { id: newPlacementId(placements), asset: ASSET_CATALOG[0].id, room: rooms[0]?.id, x: 1, y: 1, rotation: 0 },
+                { id: newPlacementId(placements), asset: assets[0].key, room: rooms[0]?.id, x: 1, y: 1, rotation: 0 },
               ],
             })
           }
@@ -94,8 +96,9 @@ export default function SceneEditor({ scene, onChange }) {
         {placements.map((placement, index) => (
           <div key={placement.id || index} className="grid grid-cols-[1.5fr_1.2fr_repeat(3,minmax(0,0.55fr))_auto] items-center gap-1.5">
             <select value={placement.asset} onChange={(e) => updatePlacement(index, { asset: e.target.value })} className={cell}>
-              {ASSET_CATALOG.map((asset) => (
-                <option key={asset.id} value={asset.id} className="bg-card">
+              {!assets.some(asset => asset.key === placement.asset) && <option value={placement.asset}>{placement.asset} (not in catalog)</option>}
+              {assets.map((asset) => (
+                <option key={asset.key} value={asset.key} className="bg-card">
                   {asset.label}
                 </option>
               ))}

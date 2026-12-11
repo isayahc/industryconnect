@@ -2,12 +2,13 @@ import { Link } from '@tanstack/react-router';
 import { Box } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import BuyButton from '@/components/payments/BuyButton';
-import { ASSET_BY_ID } from '@/lib/assetCatalog';
+import { useAssetCatalog } from '@/hooks/useAssetCatalog';
 import { offersFor } from '@/lib/assetOffers';
 
 export default function AssetDetailsDialog({ space, selection, access, onClose }) {
-  const asset = ASSET_BY_ID[selection.assetId];
-  const offers = space.status === 'published' ? offersFor(space.scene) : [];
+  const catalog = useAssetCatalog();
+  const asset = catalog[selection.assetId];
+  const offers = space.status === 'published' ? offersFor(space.scene, catalog) : [];
   const offer = offers.find(({ id }) => id === selection.assetId);
   const inBundle = offers.some(({ id, assets }) => id === 'bundle' && assets.includes(selection.assetId));
   const owned = access.assets?.includes(selection.assetId);

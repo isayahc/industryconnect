@@ -45,6 +45,12 @@
     "scene": {
       "type": "object"
     },
+    "cover_image_url": {
+      "type": "string"
+    },
+    "cover_image_alt": {
+      "type": "string"
+    },
     "revision": {
       "type": "number"
     },

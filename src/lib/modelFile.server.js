@@ -2,8 +2,9 @@ import { Buffer } from 'node:buffer';
 import { buildAsset, disposeTree } from '@/lib/sceneGeometry';
 
 // A model file contains only the selected catalog mesh, never rooms or other placements.
-export function modelFile(id, accent, licence) {
- const model=buildAsset(id,accent), chunks=[], materials=[], primitives=[], accessors=[], bufferViews=[];
+export function modelFile(asset, accent, licence) {
+ const id=asset.key;
+ const model=buildAsset(asset,accent), chunks=[], materials=[], primitives=[], accessors=[], bufferViews=[];
  let offset=0;
  function attribute(attr,extra={}) {
    const bytes=Buffer.from(attr.array.buffer,attr.array.byteOffset,attr.array.byteLength);

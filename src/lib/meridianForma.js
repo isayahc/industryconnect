@@ -1,10 +1,8 @@
-import { ASSET_BY_ID } from '@/lib/assetCatalog';
-
 // Optional, locally compiled upstream wasm-bindgen --target web output. Never load remote code.
 const bindings = import.meta.glob('@/vendor/forma/forma_wasm.js');
 const runtime = Object.values(bindings)[0];
 
-export async function openFormaLayout(scene, id, placements, revision) {
+export async function openFormaLayout(scene, id, placements, revision, catalog) {
   if (!runtime) return null;
   const { default: init, Scene } = await runtime();
   await init();
@@ -12,7 +10,7 @@ export async function openFormaLayout(scene, id, placements, revision) {
   const minZ = Math.min(...scene.rooms.map(r => r.y));
   const products = [...new Set(scene.placements.map(p => p.asset))];
   const assets = await Promise.all(products.map(async (asset) => {
-    const { label, footprint } = ASSET_BY_ID[asset];
+    const { label, footprint } = catalog[asset];
     const descriptor = JSON.stringify({ asset, label, footprint });
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(descriptor));
     const digest = Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2, '0')).join('');
@@ -23,7 +21,7 @@ export async function openFormaLayout(scene, id, placements, revision) {
       format: 'astra.scene', version: 1, units: 'm', upAxis: 'Y',
       room: [Math.max(...scene.rooms.map(r => r.x + r.w)) - minX, Math.max(...scene.rooms.map(r => r.y + r.d)) - minZ, Math.max(...scene.rooms.map(r => r.h ?? 3))],
       assets, animation: { duration: 3, loop: true, tracks: [] },
-      instances: items.map(p => ({ id: p.id, name: ASSET_BY_ID[p.asset].label, assetId: p.asset, position: [p.x, 0, p.y], rotation: [0, p.rotation ?? 0, 0], visible: true })),
+      instances: items.map(p => ({ id: p.id, name: catalog[p.asset].label, assetId: p.asset, position: [p.x, 0, p.y], rotation: [0, p.rotation ?? 0, 0], visible: true })),
     };
   }
   let editor = new Scene(JSON.stringify(document(placements)), id);

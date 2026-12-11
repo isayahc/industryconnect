@@ -1,9 +1,7 @@
-import { ASSET_BY_ID } from "@/lib/assetCatalog";
-
 const MAX_ROOMS = 40;
 const MAX_PLACEMENTS = 200;
 
-export function validateSceneShape(scene) {
+export function validateSceneShape(scene, catalog) {
   const errors = [];
   if (!scene || typeof scene !== "object" || Array.isArray(scene)) return ["The scene must be a JSON object."];
 
@@ -37,7 +35,7 @@ export function validateSceneShape(scene) {
       return;
     }
     if (!p.asset) errors.push(`${label}: pick an asset.`);
-    else if (!ASSET_BY_ID[p.asset]) errors.push(`${label}: unknown asset "${p.asset}".`);
+    else if (!Object.hasOwn(catalog, p.asset)) errors.push(`${label}: unknown asset "${p.asset}".`);
     if (p.room && !ids.has(p.room)) errors.push(`${label}: points at a room that is not in the scene.`);
     if (!Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) errors.push(`${label}: position must be numeric.`);
   });

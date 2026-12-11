@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { openFormaLayout } from '@/lib/meridianForma';
+import { useAssetCatalog } from '@/hooks/useAssetCatalog';
 
 export function useMeridianLayout(scene, sceneId, storageKey) {
+  const catalog = useAssetCatalog();
   const initial = { placements: scene.placements, revision: 0 };
   const [layout, setLayout] = useState(initial);
   const [mode, setMode] = useState('loading');
@@ -23,14 +25,14 @@ export function useMeridianLayout(scene, sceneId, storageKey) {
       setStatus('Saved layout could not be reopened. Showing the original.');
     }
     setLayout(saved);
-    openFormaLayout(scene, sceneId, saved.placements, saved.revision).then(result => {
+    openFormaLayout(scene, sceneId, saved.placements, saved.revision, catalog).then(result => {
       opened = result;
       if (!active) { result?.close(); return; }
       engine.current = result;
       setMode(result ? 'forma' : 'local');
     }).catch(() => { if (active) setMode('failed'); });
     return () => { active = false; opened?.close(); engine.current = null; };
-  }, [scene, sceneId, storageKey]);
+  }, [scene, sceneId, storageKey, catalog]);
   function commit(placements) {
     try {
       setLayout(engine.current ? engine.current.commit(placements) : { placements, revision: layout.revision + 1 });

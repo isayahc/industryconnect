@@ -8,6 +8,7 @@ import ReportDialog from "@/components/spaces/ReportDialog";
 import { getSpace, getSpaceAccess } from "@/lib/server-fns";
 import { categoryAccent, categoryLabel } from "@/lib/categories";
 import { assetLabel } from "@/lib/assetCatalog";
+import { useAssetCatalog } from "@/hooks/useAssetCatalog";
 
 import { useAuth } from "@/lib/AuthContext";
 
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_site/spaces/$spaceId")({
 });
 
 function SpaceDetail() {
+  const catalog = useAssetCatalog();
   const space = Route.useLoaderData();
   const { isAuthenticated } = useAuth();
   const [access, setAccess] = useState({ owned: false, isOwner: false });
@@ -119,7 +121,7 @@ function SpaceDetail() {
               <ul className="mt-3 space-y-2">
                 {placements.map((p, i) => (
                   <li key={p.id || i} className="flex items-baseline justify-between gap-3 text-[12.5px]">
-                    <button type="button" className="text-left text-foreground/90 hover:text-primary hover:underline" aria-haspopup="dialog" onClick={(event) => selectAsset(p.asset, event.currentTarget)}>{assetLabel(p.asset)}</button>
+                    <button type="button" className="text-left text-foreground/90 hover:text-primary hover:underline" aria-haspopup="dialog" onClick={(event) => selectAsset(p.asset, event.currentTarget)}>{assetLabel(catalog, p.asset)}</button>
                     <span className="font-mono text-[10px] text-muted-foreground/70">
                       {p.x}, {p.y} · {p.rotation || 0}°
                     </span>

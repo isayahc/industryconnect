@@ -4,8 +4,6 @@ import SceneWire from "@/components/scene/SceneWire";
 import { Image } from "@/components/ui/image";
 import { categoryAccent, categoryLabel } from "@/lib/categories";
 
-const MERIDIAN_COVER = 'https://media.base44.com/images/public/6b1c1cfbe42197a1749bba38/3fe5186c4cb85d02c016eb7f8f902619_generated_image.png';
-
 export default function SpaceCard({ space, compact = false }) {
   const accent = categoryAccent(space.category);
   return (
@@ -20,8 +18,8 @@ export default function SpaceCard({ space, compact = false }) {
           className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{ background: `radial-gradient(120% 90% at 70% 0%, ${accent}1f, transparent 60%)` }}
         />
-        {space.scene?.showcase === 'meridian-supply' ? (
-          <Image src={MERIDIAN_COVER} alt="Concept art of the Meridian Supply orbital showroom" className="relative h-full w-full object-cover" />
+        {space.cover_image_url ? (
+          <Image src={space.cover_image_url} alt={space.cover_image_alt || `${space.title} cover`} className="relative h-full w-full object-cover" />
         ) : (
           <SceneWire scene={space.scene} accent={accent} className="relative h-full w-full" height={260} />
         )}

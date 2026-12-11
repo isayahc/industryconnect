@@ -1,12 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { assetLabel } from '@/lib/assetCatalog';
+import { useAssetCatalog } from '@/hooks/useAssetCatalog';
 
 export default function MeridianLayoutControls({ placements, selected, select, apply, add, remove, save, status, disabled }) {
+  const catalog = useAssetCatalog();
   return <section className="panel p-4" aria-label="Layout controls">
     <label className="block text-sm font-medium">Product placement
       <select className="mt-2 w-full rounded-md border bg-background px-2 py-2 text-sm" value={selected?.id ?? ''} onChange={e => select(e.target.value)} disabled={disabled || !selected}>
-        {placements.map((p, index) => <option key={p.id} value={p.id}>{index + 1}. {assetLabel(p.asset)}</option>)}
+        {placements.map((p, index) => <option key={p.id} value={p.id}>{index + 1}. {assetLabel(catalog, p.asset)}</option>)}
       </select>
     </label>
     {selected && <form className="mt-4 space-y-3" onSubmit={event => {
