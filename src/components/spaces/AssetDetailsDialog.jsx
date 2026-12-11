@@ -7,8 +7,15 @@ import { offersFor } from '@/lib/assetOffers';
 
 export default function AssetDetailsDialog({ space, selection, access, onClose }) {
   const asset = ASSET_BY_ID[selection.assetId];
-  const offer = space.status === 'published' ? offersFor(space.scene).find(({ id }) => id === selection.assetId) : undefined;
+  const offers = space.status === 'published' ? offersFor(space.scene) : [];
+  const offer = offers.find(({ id }) => id === selection.assetId);
+  const inBundle = offers.some(({ id, assets }) => id === 'bundle' && assets.includes(selection.assetId));
   const owned = access.assets?.includes(selection.assetId);
+  const availability = space.status !== 'published'
+    ? 'This space isn’t published, so its assets can’t be purchased.'
+    : inBundle
+      ? 'This asset is only available as part of the Full asset bundle in the asset shop.'
+      : 'The creator hasn’t listed this asset for sale, either individually or in a bundle.';
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -31,7 +38,7 @@ export default function AssetDetailsDialog({ space, selection, access, onClose }
             <div className="mb-3 flex items-center justify-between"><span className="mono-label">Price</span><span className="font-mono text-lg">${(offer.cents / 100).toFixed(2)}</span></div>
             <BuyButton space={space} offer={offer} disabledReason={access.isOwner ? 'This is your own listing.' : undefined} />
           </div>
-        ) : <p className="text-sm text-muted-foreground">This asset isn’t available for individual purchase.</p>}
+        ) : <p className="text-sm text-muted-foreground">{availability}</p>}
       </DialogContent>
     </Dialog>
   );
