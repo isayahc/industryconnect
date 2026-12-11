@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { walkControls } from '@/lib/walkControls';
+import { createWalkCollision } from '@/lib/walkCollision';
 import WalkToolbar from '@/components/scene/WalkToolbar';
 import FullscreenButton from '@/components/scene/FullscreenButton';
 import * as THREE from "three";
@@ -12,6 +13,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
   const [expanded, setExpanded] = useState(false);
   const driver = useRef(null);
   const [walking,setWalking] = useState(false);
+  const [canWalk, setCanWalk] = useState(null);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -104,6 +106,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       threeScene.add(edges);
     });
 
+    const collision = createWalkCollision(rooms);
     placements.forEach((p) => {
       const group = buildAsset(p.asset, acc);
       group.position.set(p.x, 0, p.y);
@@ -111,10 +114,13 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       const scale = p.scale || 1;
       group.scale.setScalar(scale);
       threeScene.add(group);
+      collision.addModel(group);
     });
 
+    const spawn = collision.spawn();
+    setCanWalk(Boolean(spawn));
     setWalking(false);
-    const walk = walkControls(camera, controls, renderer.domElement, rooms[0], bounds, setWalking);
+    const walk = walkControls(camera, controls, renderer.domElement, collision, spawn, setWalking);
     driver.current = walk;
     let frame = 0;
     const tick = () => {
@@ -151,7 +157,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       <div ref={viewerRef} data-viewer-expanded={expanded || undefined} className={`${expanded ? 'fixed inset-0 z-[100] bg-background' : 'relative h-full'} fullscreen:!h-full fullscreen:w-full fullscreen:bg-background ${className}`}>
         <div className="h-full w-full overflow-hidden" ref={mountRef} />
         {fullscreen && <FullscreenButton viewerRef={viewerRef} canvasRef={mountRef} expanded={expanded} setExpanded={setExpanded} />}
-        {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} />}
+        {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} canWalk={canWalk} />}
       </div>
     </div>
   );
