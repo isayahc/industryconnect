@@ -1,0 +1,58 @@
+{
+  "auth": "oauth",
+  "tools": {
+    "entity_overrides": {
+      "Asset": { "operations": [] },
+      "AssetDraft": { "operations": [] },
+      "Purchase": { "operations": [] },
+      "Report": { "operations": [] },
+      "Space": { "operations": [] },
+      "User": { "operations": [] }
+    },
+    "functions": [
+      {
+        "name": "submit_asset_draft",
+        "title": "Submit Asset Draft",
+        "description": "Submit a procedural 3D model for admin review. Does not publish or modify any live asset. Returns the pending draft ID and key. The authorizing app user must be an admin.",
+        "handler": "/api/mcp/submit-asset-draft",
+        "method": "post",
+        "input_schema": {
+          "type": "object",
+          "required": ["key", "label", "footprint", "parts"],
+          "properties": {
+            "key": { "type": "string", "description": "Unique lowercase key, starts with a letter, up to 64 characters, letters, numbers and hyphens only; not bundle." },
+            "label": { "type": "string", "description": "Display name, 2 to 80 characters." },
+            "footprint": { "type": "array", "items": { "type": "number" }, "description": "Exactly three dimensions [width, height, depth] in meters; each 0.001 to 100." },
+            "parts": {
+              "type": "array",
+              "description": "1 to 64 primitive meshes.",
+              "items": {
+                "type": "object",
+                "required": ["shape", "args", "position", "rotation", "surface"],
+                "properties": {
+                  "shape": { "type": "string", "enum": ["box", "roundBox", "cylinder", "cone", "sphere", "torus"] },
+                  "args": { "type": "array", "items": { "type": "number" }, "description": "box [w,h,d]; roundBox [w,h,d,segments 1–3,radius]; cylinder [radiusTop,radiusBottom,height,radialSegments 3–48]; cone [radius,height,radialSegments 3–48]; sphere [radius,widthSegments 3–48,heightSegments 2–32]; torus [radius,tube,radialSegments 3–24,tubularSegments 3–48,arc in radians 0.001–6.283185307179586]. Dimensions in meters." },
+                  "position": { "type": "array", "items": { "type": "number" }, "description": "Exactly three [x,y,z] coordinates in meters, each -100 to 100." },
+                  "rotation": { "type": "array", "items": { "type": "number" }, "description": "Exactly three [x,y,z] Euler angles in radians, each between -2π and 2π." },
+                  "surface": {
+                    "type": "object",
+                    "required": ["color", "emissive", "roughness", "metalness", "emissiveIntensity"],
+                    "properties": {
+                      "color": { "type": "string", "description": "Six-digit hex color including #, or accent." },
+                      "emissive": { "type": "string", "description": "Six-digit hex color including #, or accent." },
+                      "roughness": { "type": "number", "description": "0 to 1." },
+                      "metalness": { "type": "number", "description": "0 to 1." },
+                      "emissiveIntensity": { "type": "number", "description": "0 to 5." }
+                    }
+                  },
+                  "cast_shadow": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": false }
+      }
+    ]
+  }
+}

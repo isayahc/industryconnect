@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ShieldAlert } from "lucide-react";
 import { adminReports, resolveReport } from "@/lib/server-fns";
+import AssetDraftQueue from "@/components/studio/AssetDraftQueue";
 
 export const Route = createFileRoute("/_authed/admin")({
   loader: ({ context }) => (context.user?.role === "admin" ? adminReports() : []),
@@ -89,6 +90,7 @@ function Admin() {
           ))}
         </div>
       )}
+      <AssetDraftQueue />
     </div>
   );
 }
