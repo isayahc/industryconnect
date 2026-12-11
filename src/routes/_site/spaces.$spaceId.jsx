@@ -77,9 +77,10 @@ function SpaceDetail() {
               </span>
             </div>
             <div className="relative bg-[#07090d]">
-              <ScenePreview scene={scene} accent={accent} height={440} fullscreen onSelectAsset={selectAsset} />
+              <ScenePreview scene={scene} accent={accent} height={440} fullscreen onSelectAsset={selectAsset} presenceRoom={space.status === 'published' && rooms.length > 0 ? `${space.id}.${space.revision || 1}` : undefined} />
               {selection?.spaceId === space.id && <AssetDetailsDialog space={space} selection={selection} access={access} onClose={() => setSelection(null)} />}
             </div>
+            {space.status === 'published' && rooms.length > 0 && <p className="border-t border-border/70 px-4 py-2.5 text-xs text-muted-foreground">Walk mode shares your live position and display name (or a visitor alias) with others in this space.</p>}
           </div>
 
           <div className="mt-6">

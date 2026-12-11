@@ -4,7 +4,7 @@ import SceneWire from "@/components/scene/SceneWire";
 
 const SceneViewer = lazy(() => import("@/components/scene/SceneViewer"));
 
-export default function ScenePreview({ scene, accent, height = 420, className = "", fullscreen = false, onSelectAsset }) {
+export default function ScenePreview({ scene, accent, height = 420, className = "", fullscreen = false, onSelectAsset, presenceRoom }) {
   return (
     <ClientOnly
       fallback={
@@ -20,7 +20,7 @@ export default function ScenePreview({ scene, accent, height = 420, className = 
           </div>
         }
       >
-        <SceneViewer scene={scene} accent={accent} height={height} className={className} fullscreen={fullscreen} onSelectAsset={onSelectAsset} />
+        <SceneViewer scene={scene} accent={accent} height={height} className={className} fullscreen={fullscreen} onSelectAsset={onSelectAsset} presenceRoom={presenceRoom} />
       </Suspense>
     </ClientOnly>
   );

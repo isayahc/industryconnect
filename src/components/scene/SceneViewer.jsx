@@ -7,14 +7,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildAsset, disposeTree } from "@/lib/sceneGeometry";
 import { sceneAssetPicking } from '@/lib/sceneAssetPicking';
+import { connectScenePresence } from '@/lib/scenePresence';
+import ScenePresenceBadge from '@/components/scene/ScenePresenceBadge';
 
-export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false, onSelectAsset }) {
+export default function SceneViewer({ scene, accent, className = "", autoRotate = true, height = 420, fullscreen = false, onSelectAsset, presenceRoom }) {
   const viewerRef = useRef(null);
   const mountRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
   const driver = useRef(null);
   const [walking,setWalking] = useState(false);
   const [canWalk, setCanWalk] = useState(null);
+  const [presence, setPresence] = useState({ status: 'connecting', count: 0 });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -129,7 +132,19 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
     const spawn = collision.spawn();
     setCanWalk(Boolean(spawn));
     setWalking(false);
-    const walk = walkControls(camera, controls, renderer.domElement, collision, spawn, setWalking);
+    let walkingNow = false;
+    const walk = walkControls(camera, controls, renderer.domElement, collision, spawn, (active) => {
+      walkingNow = active;
+      setWalking(active);
+    });
+    let liveRoom;
+    if (presenceRoom) {
+      try {
+        liveRoom = connectScenePresence(presenceRoom, threeScene, camera, setPresence);
+      } catch {
+        setPresence({ status: 'unavailable', count: 0 });
+      }
+    }
     driver.current = walk;
     let frame = 0;
     let resizePending = false;
@@ -152,7 +167,9 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
           renderer.setSize(w, h, false);
         }
       }
-      walk.update(performance.now());
+      const now = performance.now();
+      walk.update(now);
+      liveRoom?.tick(now, walkingNow && !document.hidden);
       renderer.render(threeScene, camera);
     };
     tick();
@@ -164,11 +181,12 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
       stopPicking?.();
       walk.dispose();
       controls.dispose();
+      liveRoom?.dispose();
       disposeTree(threeScene);
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
-  }, [scene, accent, autoRotate, height, onSelectAsset]);
+  }, [scene, accent, autoRotate, height, onSelectAsset, presenceRoom]);
 
   return (
     <div style={{ height }}>
@@ -176,6 +194,7 @@ export default function SceneViewer({ scene, accent, className = "", autoRotate 
         <div className="relative h-full w-full overflow-hidden" ref={mountRef} />
         {fullscreen && <FullscreenButton viewerRef={viewerRef} canvasRef={mountRef} expanded={expanded} setExpanded={setExpanded} />}
         {scene?.rooms?.length > 0 && <WalkToolbar walking={walking} driver={driver} canWalk={canWalk} />}
+        {presenceRoom && <ScenePresenceBadge presence={presence} />}
       </div>
     </div>
   );
